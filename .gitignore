@@ -1,0 +1,12 @@
+# your data: never commit
+config.yaml
+*.pdf
+*.docx
+*.xlsx
+*.seen.json
+resume*
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/

@@ -1,0 +1,57 @@
+# Copy to config.yaml and edit. config.yaml is git-ignored.
+
+search:
+  # Sent to Workday's own search box, one query at a time. Greenhouse/Lever/Ashby boards are
+  # small enough that the tool pulls every job and filters locally.
+  queries: ["analyst", "summer analyst", "quantitative", "research"]
+
+  # A title must contain at least one of these (leave empty to allow all titles)...
+  include_title_words: [analyst, associate, intern, internship, "new grad", graduate, program,
+                        quantitative, quant, research, rotational, trader, trading, "entry level"]
+  # ...and none of these.
+  exclude_title_words: [senior, sr, "vice president", vp, director, "managing director", principal,
+                        lead, head, manager, executive, "associate vice president", avp, teller,
+                        "relationship banker", "premier banker", "loan officer", "branch", "mortgage"]
+
+  # City matching uses the part before the comma. Postings with "3 Locations" etc. are kept.
+  locations: ["Charlotte, NC", "New York, NY"]
+  allow_remote: true
+
+  max_per_company: 100        # stops a 5,000-job bank from flooding the sheet
+  fetch_descriptions: true    # Workday: one extra request per job, needed for good scoring
+
+scoring:
+  max_years_experience: 2     # postings asking for more get a penalty + "asks N+ yrs" flag
+  # fit_weight: 60
+  # title_weight: 25
+  # location_weight: 15
+  # years_penalty: 25
+  # boost_title_words: [analyst, "summer analyst", "new grad", quantitative, ...]
+
+# Company career sites. Paste ANY page from the company's job site: the search page or a single
+# job's page. To find it: open the firm's careers site, click into one job, click "Apply", and copy
+# the URL once you land on the application system. Supported:
+#   https://<tenant>.wd1.myworkdayjobs.com/<Site>      (Workday: many banks)
+#   https://job-boards.greenhouse.io/<firm>            (Greenhouse: many funds, boutiques)
+#   https://jobs.lever.co/<firm>                       (Lever)
+#   https://jobs.ashbyhq.com/<firm>                    (Ashby)
+# Check them first:  python -m bankjobs detect <url> <url> ...
+# Firms on anything else (Oracle, Phenom, custom sites) get picked up by the job boards below.
+companies:
+  - name: Example Bank
+    careers_url: https://examplebank.wd1.myworkdayjobs.com/External
+  - name: Example Fund
+    careers_url: https://job-boards.greenhouse.io/examplefund
+    # max_jobs: 50              # per-company override
+
+# Job boards via JobSpy (pip install -r requirements-boards.txt). Catches the banks above can't reach.
+boards:
+  enabled: false
+  sites: [indeed, google]     # also: zip_recruiter, glassdoor, linkedin (linkedin breaks its ToS: off by default)
+  queries: ["investment banking analyst", "equity research associate", "quantitative analyst",
+            "financial analyst", "corporate banking analyst"]
+  results_per_query: 30
+  hours_old: 168              # only postings from the last 7 days
+  # job_type: fulltime        # fulltime | internship | parttime | contract
+
+delay_seconds: 1.0            # pause between requests. Be polite; don't set this to 0.
